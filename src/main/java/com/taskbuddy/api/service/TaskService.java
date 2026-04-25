@@ -3,6 +3,8 @@ package com.taskbuddy.api.service;
 import com.taskbuddy.api.dto.TaskRequest;
 import com.taskbuddy.api.model.Task;
 import com.taskbuddy.api.model.User;
+import com.taskbuddy.api.model.enums.Priority;
+import com.taskbuddy.api.model.enums.Status;
 import com.taskbuddy.api.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,8 +18,10 @@ public class TaskService {
     private final TaskRepository taskRepository;
 
     public List<Task> getTasks(User user, String status) {
-        if (status != null && !status.isBlank())
-            return taskRepository.findByOwnerIdAndStatus(user.getId(), status.toUpperCase());
+        if (status != null && !status.isBlank()) {
+            Status s = Status.valueOf(status.toUpperCase());
+            return taskRepository.findByOwnerIdAndStatus(user.getId(), s);
+        }
         return taskRepository.findByOwnerId(user.getId());
     }
 
@@ -25,7 +29,8 @@ public class TaskService {
         Task task = new Task();
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
-        task.setPriority(request.getPriority() != null ? request.getPriority() : "MEDIUM");
+        task.setPriority(request.getPriority() != null ? request.getPriority() : Priority.MEDIUM);
+        task.setStatus(Status.TODO);
         task.setCategory(request.getCategory() != null ? request.getCategory() : "Personal");
         task.setDueDate(request.getDueDate());
         task.setOwnerId(user.getId());
